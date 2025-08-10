@@ -1,0 +1,1699 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Banco de Questões — Crescimento & DNPM</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { --radius: 12px; --gap: 14px; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin:0; background:#0f172a; color:#e5e7eb; }
+    header { position:sticky; top:0; z-index:10; backdrop-filter: blur(8px); background:rgba(2,6,23,.7); border-bottom:1px solid #1f2937; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 18px; }
+    h1 { font-size: 1.4rem; margin: 0 0 8px; }
+    .controls { display:grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap: var(--gap); }
+    .controls > * { border:1px solid #374151; background:#0b1220; color:#e5e7eb; padding:10px 12px; border-radius: var(--radius); }
+    .controls button { cursor:pointer; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.75rem; background:#111827; border:1px solid #374151; margin-right:6px; }
+    .grid { display:grid; gap: var(--gap); padding: 18px; }
+    .card { border:1px solid #374151; background:#0b1220; border-radius: var(--radius); padding: 16px; }
+    .meta { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom: 8px; font-size:.85rem; color:#9ca3af; }
+    .stem { line-height:1.5; margin-bottom: 12px; }
+    .opts { display:grid; gap:8px; }
+    .opt { border:1px solid #334155; border-radius:10px; padding:10px; background:#0a1220; cursor:pointer; }
+    .opt.correct { border-color:#16a34a; outline: 2px solid #16a34a55; }
+    .opt.wrong { border-color:#dc2626; outline: 2px solid #dc262655; }
+    .actions { display:flex; gap:10px; margin-top: 12px; }
+    .actions button { border:1px solid #374151; background:#0b1220; color:#e5e7eb; padding:8px 10px; border-radius:10px; cursor:pointer; }
+    .comment { margin-top:8px; font-size:.95rem; color:#d1d5db; border-left:3px solid #374151; padding-left:10px; display:none; }
+    .comment.show { display:block; }
+    .footer { color:#9ca3af; font-size:.9rem; padding:18px; border-top:1px solid #1f2937; }
+    .pill { display:inline-flex; align-items:center; gap:6px; border:1px solid #374151; border-radius:999px; padding:6px 10px; background:#0b1220; }
+    .muted { color:#94a3b8; }
+    .hidden { display:none; }
+    @media (max-width: 800px) { .controls { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Banco de Questões — Crescimento Somático e DNPM</h1>
+    <div class="controls">
+      <input id="busca" placeholder="Buscar (texto do enunciado/alternativas)"/>
+      <select id="fTopico"><option value="">Filtrar por tópico</option></select>
+      <select id="fSubtema"><option value="">Filtrar por subtema</option></select>
+      <select id="modo">
+        <option value="estudo">Modo estudo (feedback imediato)</option>
+        <option value="simulado">Modo simulado (feedback no fim)</option>
+      </select>
+      <div class="pill"><span id="progress">0/0</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="actions" style="margin-top:14px;">
+    <button id="embaralhar">Embaralhar itens</button>
+    <button id="somenteErradas">Revisar erradas</button>
+    <button id="somenteFavoritas">Só favoritas</button>
+    <button id="limparEstado">Limpar progresso</button>
+  </div>
+  <div id="lista" class="grid"></div>
+</main>
+
+<div class="wrap footer">
+  <div>Atalhos: [J] anterior • [K] próximo • [F] favorito • [S] mostrar comentários • [R] responder</div>
+  <div class="muted">Seu progresso e favoritos ficam salvos localmente neste navegador.</div>
+</div>
+
+<script id="questoes" type="application/json">
+[
+  {
+    "id": "Q001",
+    "topico": "Crescimento Somático",
+    "subtema": "Mensurações antropométricas",
+    "importancia": 5,
+    "dificuldade": 3,
+    "pagina_ou_secao_origem": "Seção 1 — Mensurações",
+    "enunciado_html": "<p>Na avaliação antropométrica de rotina em puericultura, qual das seguintes condutas <strong>está correta</strong>?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Pesar lactentes com fralda limpa e roupa leve para evitar perda térmica.",
+        "comentario": "Lactentes devem ser pesados <em>sem roupa</em>; fraldas/roupas alteram a precisão.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "Medir comprimento em lactentes em decúbito dorsal com a cabeça fixa e pés perpendiculares tocando o aparador móvel.",
+        "comentario": "Descrição exata da técnica para comprimento em menores de 2 anos. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "C",
+        "texto_html": "Medir perímetro cefálico com fita elástica, ajustando a tensão até 0 esticar.",
+        "comentario": "Deve-se usar <em>fita inelástica</em>, sobre região supraorbitária e occipital.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Altura ≥2 anos: apenas calcanhares encostados no estadiômetro, cabeça em leve extensão.",
+        "comentario": "Altura requer calcanhares, nádegas, dorso e cabeça encostados; olhar horizontal (plano de Frankfurt).",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q002",
+    "topico": "Crescimento Somático",
+    "subtema": "Curvas de crescimento OMS",
+    "importancia": 5,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 1 — Curvas de Crescimento",
+    "enunciado_html": "<p>Sobre as curvas de crescimento da OMS 2006/2007 (MGRS), assinale a alternativa <strong>correta</strong>.</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Foram baseadas em crianças de diversas regiões, incluindo condições adversas para refletir a média mundial.",
+        "comentario": "As amostras incluíram condições <em>favoráveis</em>, com aleitamento materno e baixo tabagismo.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "A interpretação deve privilegiar a medida isolada em relação à tendência longitudinal.",
+        "comentario": "A <em>tendência</em> ao longo do tempo é mais informativa que uma medida isolada.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "São adequadas para comparação com população de referência saudável e aleitada; a avaliação longitudinal é preferível quando possível.",
+        "comentario": "Reflete corretamente a filosofia da OMS e valoriza a avaliação longitudinal. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "D",
+        "texto_html": "Curva híbrida registra a mesma criança ao longo do tempo, permitindo calcular velocidade de crescimento.",
+        "comentario": "Curva híbrida combina transversal e longitudinal; quem acompanha a mesma criança é a <em>longitudinal</em>.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q003",
+    "topico": "Crescimento Somático",
+    "subtema": "Tipos de curvas (transversal/longitudinal/híbrida)",
+    "importancia": 3,
+    "dificuldade": 3,
+    "pagina_ou_secao_origem": "Seção 1 — Curvas de Crescimento",
+    "enunciado_html": "<p>Assinale a relação <strong>correta</strong> entre tipo de curva e sua característica principal.</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Transversal — acompanha a mesma coorte ao longo do tempo, apta a calcular velocidade de crescimento.",
+        "comentario": "Transversal é <em>medida única</em> por indivíduo; velocidade exige longitudinal.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "Longitudinal — mesma criança em diferentes idades; permite estimar velocidade de crescimento.",
+        "comentario": "Esse é o conceito de estudo longitudinal. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "C",
+        "texto_html": "Híbrida — apenas seção única com amostra aleatória da população.",
+        "comentario": "Híbrida combina transversal e longitudinal.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Longitudinal — útil apenas para comparar percentis entre indivíduos desconhecendo tendências.",
+        "comentario": "Justamente o contrário: longitudinal é sobre <em>trajetória</em> individual.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q004",
+    "topico": "Crescimento Somático",
+    "subtema": "Velocidade de crescimento (VC)",
+    "importancia": 5,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 1 — Parâmetros de Avaliação",
+    "enunciado_html": "<p>Menino saudável, 5 anos, acompanha desde os 3 anos. Medidas válidas e técnicas corretas. Qual faixa esperada de <strong>VC</strong> nessa idade?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "1º ano: 15+10 cm; aos 5 anos espera-se 9–10 cm/ano.",
+        "comentario": "Pico puberal é 9–10 cm/ano; pré-puberal (3 anos até puberdade) é ~5–7 cm/ano.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "3 anos até a puberdade: 5–7 cm/ano; portanto, aos 5 anos ~5–7 cm/ano.",
+        "comentario": "Corresponde à faixa esperada para idade pré-puberal. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "C",
+        "texto_html": "2º ano: ~10 cm/ano; logo, aos 5 anos ~10 cm/ano.",
+        "comentario": "Essa taxa vale para o <em>2º ano</em>, não para 5 anos.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Meninas têm VC maior que meninos antes da puberdade (~10 cm/ano).",
+        "comentario": "Antes da puberdade, ambos ~5–7 cm/ano; pico puberal difere (≈9 vs 10 cm/ano).",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q005",
+    "topico": "Crescimento Somático",
+    "subtema": "Escore-Z (OMS)",
+    "importancia": 5,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 1 — Parâmetros de Avaliação",
+    "enunciado_html": "<p>Ao interpretar o escore-Z de IMC/idade, qual classificação corresponde a <strong>obesidade</strong> segundo a OMS?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Z &gt; +1 até +2",
+        "comentario": "Esse intervalo é <em>risco de sobrepeso</em>.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "Z &gt; +2 (grave &gt; +3)",
+        "comentario": "Definição de obesidade e obesidade grave conforme OMS. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "C",
+        "texto_html": "Z &lt; −2",
+        "comentario": "Define baixa estatura (para estatura/idade) ou magreza, não obesidade.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Z &lt; −3",
+        "comentario": "Corresponde a magreza acentuada.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q006",
+    "topico": "Crescimento Somático",
+    "subtema": "Proporcionalidade corporal (SS/SI)",
+    "importancia": 3,
+    "dificuldade": 3,
+    "pagina_ou_secao_origem": "Seção 1 — Parâmetros de Avaliação",
+    "enunciado_html": "<p>A razão segmento superior/segmento inferior (SS/SI) tende a aproximar-se de qual valor por volta dos 7 anos?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "~1,7",
+        "comentario": "Esse é o valor aproximado ao nascer.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "~1,3",
+        "comentario": "Valor intermediário; aos 7 anos espera-se ~1,0.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "~1,0",
+        "comentario": "Por volta de 7 anos, a razão aproxima-se de 1,0. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "D",
+        "texto_html": "~0,8",
+        "comentario": "Razão &lt;1 é mais típica no final da infância/adolescência em alguns referenciais.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q007",
+    "topico": "Crescimento Somático",
+    "subtema": "Baixa estatura: variantes vs patológico",
+    "importancia": 5,
+    "dificuldade": 5,
+    "pagina_ou_secao_origem": "Seção 1 — Problemas Comuns",
+    "enunciado_html": "<p>Menina, 8 anos, estatura Z −2,2, VC 5,3 cm/ano, pais com estaturas baixas, puberdade materna tardia. Sem doenças crônicas. Exame físico normal. Qual hipótese é <strong>mais provável</strong>?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Baixa estatura familiar ou atraso constitucional do crescimento",
+        "comentario": "História familiar e VC dentro da faixa (5–7 cm/ano) favorecem variante normal. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "Hipotireoidismo",
+        "comentario": "Geralmente cursa com queda de VC e outros achados clínicos.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Deficiência de GH",
+        "comentario": "Esperaria VC reduzida e outras alterações; aqui a VC está preservada.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Síndrome de Turner",
+        "comentario": "Exame físico normal e história familiar sugerem variante normal; Turner costuma ter estigmas e cariótipo 45,X.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q008",
+    "topico": "Crescimento Somático",
+    "subtema": "Alta estatura",
+    "importancia": 3,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 1 — Problemas Comuns",
+    "enunciado_html": "<p>Adolescente masculino, 14 anos, estatura Z +2,5, envergadura &gt; altura, hiperlaxidez, sopro aórtico. Qual causa é <strong>mais provável</strong>?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Constitucional/familiar",
+        "comentario": "Possível, mas os achados de hiperlaxidez e sopro sugerem síndrome.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "Síndrome de Klinefelter",
+        "comentario": "Pode cursar com alta estatura, mas hipogonadismo/infertilidade são típicos; envergadura &gt; altura e aórtico lembram Marfan.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Síndrome de Marfan",
+        "comentario": "Alta estatura com envergadura aumentada, hiperlaxidez e achados cardiovasculares são sugestivos. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "D",
+        "texto_html": "Hipertireoidismo",
+        "comentario": "Pode acelerar crescimento, mas o fenótipo descrito aponta para síndrome do tecido conectivo.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q009",
+    "topico": "Crescimento Somático",
+    "subtema": "Déficit ponderal",
+    "importancia": 4,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 1 — Problemas Comuns",
+    "enunciado_html": "<p>Criança 18 meses, peso Z −2,3 em duas consultas consecutivas, diarreia crônica e baixa ingestão. Qual a melhor interpretação inicial?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Desnutrição/baixo peso com provável contribuição de ingestão inadequada e má absorção",
+        "comentario": "Definição inclui Z &lt; −2 em mais de uma medição; quadro clínico sugere causas combinadas. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "Variação fisiológica transitória",
+        "comentario": "Persistência em duas medidas e sintomas associam-se a patologia.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Erro de medição único",
+        "comentario": "Há repetição e técnica correta presumida.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Condição exclusivamente genética",
+        "comentario": "Genética não explica diarreia crônica e baixa ingestão.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q010",
+    "topico": "Crescimento Somático",
+    "subtema": "Sobrepeso/Obesidade — abordagem",
+    "importancia": 5,
+    "dificuldade": 5,
+    "pagina_ou_secao_origem": "Seção 1 — Problemas/Abordagem",
+    "enunciado_html": "<p>Escolha a conduta <strong>mais alinhada</strong> às recomendações para criança com IMC/idade Z +2,4, PA limítrofe e acanthosis nigricans.</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Solicitar ampla bateria de exames como rotina diagnóstica e prescrever dieta restritiva hipocalórica.",
+        "comentario": "Exames devem focar comorbidades (perfil lipídico, glicemia, TGO/TGP) e evitar dietas restritivas; priorizar orientação alimentar.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "Avaliar com IMC/idade, medir PA, pesquisar acanthosis, solicitar exames para comorbidades e orientar alimentação, reduzir telas e atividade ≥1h/dia.",
+        "comentario": "Resume a abordagem recomendada, incluindo exames para <em>comorbidades</em>. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "C",
+        "texto_html": "Aguardar 6 meses sem intervenções, pois 95% são exógenas.",
+        "comentario": "Exógena é majoritária, mas isso <em>não</em> justifica inação.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Pedir idade óssea de rotina na APS e encaminhar todos para endocrinologia.",
+        "comentario": "RX de idade óssea não é essencial na APS e encaminhamento universal não é indicado.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q011",
+    "topico": "Crescimento Somático",
+    "subtema": "Exames complementares e orientação",
+    "importancia": 4,
+    "dificuldade": 3,
+    "pagina_ou_secao_origem": "Seção 1 — Abordagem",
+    "enunciado_html": "<p>Em relação à investigação do crescimento, qual afirmação é <strong>correta</strong>?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Exames complementares devem ser solicitados sempre, independentemente de suspeita clínica.",
+        "comentario": "Devem ser direcionados quando houver <em>suspeita</em>.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "Idade óssea é essencial em toda avaliação na atenção primária.",
+        "comentario": "Não é essencial na APS.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Orientação alimentar individualizada e promoção de atividade física são pilares da abordagem.",
+        "comentario": "Medidas centrais da abordagem não farmacológica. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "D",
+        "texto_html": "Tempo de tela não se relaciona ao manejo de excesso ponderal.",
+        "comentario": "Redução de tempo de tela é recomendada (~1h/dia).",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q012",
+    "topico": "Crescimento Somático",
+    "subtema": "Fatores de risco",
+    "importancia": 3,
+    "dificuldade": 3,
+    "pagina_ou_secao_origem": "Seção 1 — Fatores de Risco",
+    "enunciado_html": "<p>Qual combinação reúne fatores de risco <strong>ambientais</strong> para problemas de crescimento?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Desmame precoce, baixo peso ao nascer, hipotireoidismo.",
+        "comentario": "Mistura individuais/neonatais, não estritamente ambientais.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "Saneamento precário, insegurança/violência, acesso limitado a alimentos saudáveis.",
+        "comentario": "Lista de fatores ambientais típicos. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "C",
+        "texto_html": "Baixa escolaridade dos pais, depressão materna, conflitos familiares.",
+        "comentario": "Mais adequados a fatores <em>familiares</em>.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Síndromes genéticas, doenças crônicas, herança poligênica.",
+        "comentario": "Fatores <em>individuais/genéticos</em>.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q013",
+    "topico": "Crescimento Somático",
+    "subtema": "Transição nutricional",
+    "importancia": 3,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 1 — Transição Nutricional",
+    "enunciado_html": "<p>Sobre a transição nutricional no Brasil, assinale a alternativa <strong>correta</strong>.</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Caracteriza-se por queda da desnutrição e aumento do sobrepeso/obesidade coexistindo com carências de micronutrientes.",
+        "comentario": "É a definição apresentada no resumo. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "Implica substituição completa da desnutrição por obesidade, sem coexistência.",
+        "comentario": "A coexistência é característica.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Refere-se apenas a mudanças culturais sem repercussões metabólicas.",
+        "comentario": "Há importantes repercussões metabólicas e de saúde pública.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Torna desnecessária a vigilância antropométrica.",
+        "comentario": "Ao contrário, reforça a importância do monitoramento.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q014",
+    "topico": "DNPM",
+    "subtema": "Conceitos gerais",
+    "importancia": 5,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 2 — Conceitos",
+    "enunciado_html": "<p>Qual das afirmações é <strong>mais correta</strong> sobre o desenvolvimento neuropsicomotor (DNPM)?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Segue padrão céfalo-caudal e próximo-distal; regressão de habilidades é sinal de alerta.",
+        "comentario": "Resume princípios-chave e o alerta de regressão. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "É determinado exclusivamente por genética, com impacto mínimo do ambiente.",
+        "comentario": "Ambiente e estímulo têm papel importante.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "A área motora é a única relevante até 2 anos.",
+        "comentario": "Áreas motora, cognitiva, sensorial, emocional e social são relevantes desde cedo.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Não há necessidade de considerar idade corrigida em prematuros.",
+        "comentario": "Prematuros exigem idade corrigida na interpretação dos marcos.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q015",
+    "topico": "DNPM",
+    "subtema": "Avaliação clínica",
+    "importancia": 4,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 2 — Avaliação Clínica",
+    "enunciado_html": "<p>Na vigilância do DNPM, qual estratégia está <strong>correta</strong>?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Iniciar avaliação somente aos 6 meses para evitar falsa preocupação parental.",
+        "comentario": "A avaliação começa no período neonatal.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "Dar atenção especial a consultas de 9, 18, 24 e 30 meses.",
+        "comentario": "Esses marcos são destacados como pontos de atenção. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "C",
+        "texto_html": "Não considerar tônus na avaliação, pois varia amplamente.",
+        "comentario": "Tônus é componente essencial a ser examinado.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Evitar anamnese gestacional e neonatal, pois não influenciam.",
+        "comentario": "História gestacional/neonatal é fundamental.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q016",
+    "topico": "DNPM",
+    "subtema": "Tônus (trajetória)",
+    "importancia": 3,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 2 — Avaliação do Tônus",
+    "enunciado_html": "<p>Assinale a alternativa <strong>correta</strong> sobre tônus em lactentes.</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Hipertonia fisiológica até 40 semanas evolui para hipotonia máxima por volta de 9–18 meses.",
+        "comentario": "Trajetória típica descrita no resumo. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "Hipotonia máxima ocorre no período neonatal, normalizando aos 2 meses.",
+        "comentario": "Incorreto segundo o texto.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "O padrão do tônus é irrelevante na detecção de alterações neurológicas.",
+        "comentario": "Tônus é um dos indicadores precoces.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Hipertonia fisiológica persiste invariável até 24 meses.",
+        "comentario": "Não persiste dessa forma.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q017",
+    "topico": "DNPM",
+    "subtema": "Coordenação e preensão",
+    "importancia": 3,
+    "dificuldade": 3,
+    "pagina_ou_secao_origem": "Seção 2 — Coordenação",
+    "enunciado_html": "<p>Sobre coordenação e preensão, qual alternativa é <strong>correta</strong>?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Coordenação audiovisual surge tipicamente entre 1–4 meses.",
+        "comentario": "Faixa apresentada no resumo. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "Coordenação óculo-manual inicia-se apenas após 9 meses.",
+        "comentario": "Inicia entre 3–6 meses.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Pinça fina é esperada apenas após 12 meses.",
+        "comentario": "Pinça fina inicial por volta de 8–9 meses.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Preensão voluntária não antecede a pinça fina.",
+        "comentario": "Preensão voluntária antecede a pinça fina.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q018",
+    "topico": "DNPM",
+    "subtema": "Marcos 1–9 meses",
+    "importancia": 4,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 2 — Principais Marcos",
+    "enunciado_html": "<p>Qual conjunto <strong>mais adequado</strong> para marcos entre 1 e 9 meses?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "1 m: reflexos primitivos, fixa rosto; 3 m: bom controle de cabeça; 6 m: rola e transfere objetos; 9 m: senta sem apoio e estranha.",
+        "comentario": "Conjunto coerente com os marcos listados. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "1 m: pinça fina; 3 m: pedala triciclo; 6 m: fala frases; 9 m: sobe escadas.",
+        "comentario": "Itens muito avançados para essas idades.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "1 m: anda com apoio; 3 m: corre; 6 m: frases; 9 m: pedala.",
+        "comentario": "Manifestamente incorreto.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "1 m: vocabulário &gt; 20 palavras; 3 m: sobe escadas; 6 m: desenha; 9 m: linguagem fluente.",
+        "comentario": "Marcos de 3–5 anos.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q019",
+    "topico": "DNPM",
+    "subtema": "Marcos 12–24 meses",
+    "importancia": 4,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 2 — Principais Marcos",
+    "enunciado_html": "<p>Em relação a 12–24 meses, assinale a alternativa <strong>correta</strong>.</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "12–15 m: anda com/sem apoio, 1–2 palavras; 18 m: sobe escadas engatinhando, 6–20 palavras.",
+        "comentario": "Coerente com o resumo. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "12–15 m: pedala triciclo; 18 m: frases completas.",
+        "comentario": "Avançado demais para essa faixa.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Aos 24 m: não se espera frases curtas.",
+        "comentario": "Aos 2 anos já surgem frases curtas.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Aos 18 m: já deve reconhecer nome e sexo.",
+        "comentario": "Reconhecer nome e sexo é típico por volta de 3 anos.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q020",
+    "topico": "DNPM",
+    "subtema": "Marcos 3–5 anos",
+    "importancia": 3,
+    "dificuldade": 3,
+    "pagina_ou_secao_origem": "Seção 2 — Principais Marcos",
+    "enunciado_html": "<p>Qual conjunto descreve <strong>adequadamente</strong> marcos de 3 a 5 anos?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "3 a: sobe escadas alternando pés, pedala triciclo, frases completas; 4–5 a: salta em um pé, linguagem fluente, desenha figura humana.",
+        "comentario": "Compatível com o texto. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "3 a: inicia controle esfincteriano; 4–5 a: engatinha.",
+        "comentario": "Controle esfincteriano inicia por volta de 2 anos; engatinhar antecede de 9–12 m.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "3 a: diz 1–2 palavras com significado; 4–5 a: começa a rolar.",
+        "comentario": "Marcos muito precoces para essas idades.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "3 a: anda com apoio; 4–5 a: não há salto em um pé esperado.",
+        "comentario": "Incorreto para a idade pré-escolar.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q021",
+    "topico": "DNPM",
+    "subtema": "Sinais de alerta",
+    "importancia": 5,
+    "dificuldade": 5,
+    "pagina_ou_secao_origem": "Seção 2 — Sinais de Alerta",
+    "enunciado_html": "<p>Qual é um <strong>sinal de alerta vermelho</strong> no DNPM?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Regressão de habilidades previamente adquiridas.",
+        "comentario": "Sempre deve motivar investigação. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "Variação interindividual na fala sem regressão.",
+        "comentario": "Pode ser variação normal, sem regressão.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Não pedalar triciclo aos 2 anos.",
+        "comentario": "Não é marco de 2 anos.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Estranhar pessoas aos 9 meses.",
+        "comentario": "É esperado estranhar nessa idade.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q022",
+    "topico": "DNPM",
+    "subtema": "Abordagem e exames",
+    "importancia": 4,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 2 — Abordagem",
+    "enunciado_html": "<p>Em uma criança com atraso em linguagem e motricidade fina, qual conduta está <strong>alinhada</strong> às recomendações?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Aguardar evolução por 1 ano, pois a maioria normaliza espontaneamente.",
+        "comentario": "Atrasos demandam intervenção precoce.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "Encaminhar para intervenção precoce multiprofissional e orientar estímulos em casa; evitar exames de rotina sem indicação específica.",
+        "comentario": "Reflete a abordagem indicada. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "C",
+        "texto_html": "Solicitar TC de crânio de rotina para todos os casos.",
+        "comentario": "Exames não devem ser de rotina sem indicação.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Desconsiderar preocupações dos pais por serem subjetivas.",
+        "comentario": "As preocupações dos pais devem ser valorizadas.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q023",
+    "topico": "DNPM",
+    "subtema": "Idade corrigida em prematuros",
+    "importancia": 4,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 2 — Avaliação Clínica",
+    "enunciado_html": "<p>Prematuro de 32 semanas, cronológica 6 meses. Ao avaliar marcos do DNPM, qual abordagem é <strong>correta</strong>?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Usar sempre a idade cronológica.",
+        "comentario": "Para prematuros, considerar <em>idade corrigida</em>.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "Corrigir a idade para o grau de prematuridade ao interpretar marcos.",
+        "comentario": "Abordagem correta. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "C",
+        "texto_html": "Evitar qualquer correção após 1 mês de vida.",
+        "comentario": "A correção é relevante nos primeiros anos.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Considerar apenas peso/altura, marcos são pouco úteis.",
+        "comentario": "Vigilância de marcos é essencial.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q024",
+    "topico": "Integração",
+    "subtema": "Impacto de doença crônica",
+    "importancia": 5,
+    "dificuldade": 5,
+    "pagina_ou_secao_origem": "Seção 3 — Integração",
+    "enunciado_html": "<p>Menino 7 anos, doença inflamatória intestinal, apresenta queda sustentada da VC e atraso nos marcos escolares. Qual explicação <strong>integra melhor</strong> crescimento e DNPM?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Doença crônica e desnutrição associada podem comprometer crescimento e desenvolvimento, exigindo intervenção precoce.",
+        "comentario": "Integração correta entre os dois eixos. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "Condições crônicas não afetam DNPM quando a estatura cai.",
+        "comentario": "Afetam ambos.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Acompanhar apenas curvas de peso/altura é suficiente.",
+        "comentario": "É preciso também vigilância dos marcos e contexto psicossocial.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Atraso escolar não se relaciona a condições clínicas.",
+        "comentario": "Condições clínicas e psicossociais impactam desempenho.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q025",
+    "topico": "Integração",
+    "subtema": "Avaliação ideal",
+    "importancia": 4,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 3 — Avaliação Ideal",
+    "enunciado_html": "<p>Qual sequência melhor representa a avaliação ideal integrada?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "História clínica completa; mensurações corretas e plotagem; observação sistemática dos marcos; identificação precoce de riscos; intervenção rápida.",
+        "comentario": "Reflete exatamente o resumo. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "Medidas isoladas e exames de rotina para todos; aguardar evolução.",
+        "comentario": "Contraria as recomendações.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Plotar apenas IMC; desconsiderar DNPM.",
+        "comentario": "Avaliação deve ser abrangente.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Focar apenas em fatores genéticos; ambiente é irrelevante.",
+        "comentario": "Ambiente tem papel importante.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q026",
+    "topico": "Integração",
+    "subtema": "Estilo de vida e DNPM",
+    "importancia": 3,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 1/2 — Abordagem/Estímulos",
+    "enunciado_html": "<p>Criança 10 anos com ganho ponderal e queda de rendimento escolar, 5h/dia de tela, pouca atividade. Que conjunto de medidas é <strong>mais apropriado</strong>?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Reduzir tempo de tela (~1h/dia), promover atividade ≥1h/dia e orientar hábitos alimentares; envolver família.",
+        "comentario": "Medidas centrais com impacto em crescimento e cognição/sono. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "Focar apenas em medicação antiobesidade.",
+        "comentario": "Primeira linha é mudança de estilo de vida.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Solicitar exames extensos sem orientação comportamental.",
+        "comentario": "Exames são para comorbidades, mas orientação é fundamental.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Encaminhar exclusivamente para avaliação psicológica.",
+        "comentario": "Psicologia pode ajudar, mas sem substituir medidas de estilo de vida.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q027",
+    "topico": "Crescimento Somático",
+    "subtema": "Endocrinopatia vs normal",
+    "importancia": 5,
+    "dificuldade": 5,
+    "pagina_ou_secao_origem": "Seção 1 — Problemas Comuns",
+    "enunciado_html": "<p>Menino 9 anos, VC 3,0 cm/ano em 12 meses, Z estatura −2,5, cansaço, constipação, pele seca, queda escolar. Qual hipótese é <strong>mais provável</strong>?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Atraso constitucional do crescimento",
+        "comentario": "Esperaria VC mais próxima de 5–7 cm/ano.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "Baixa estatura familiar",
+        "comentario": "VC reduzida e sintomas sistêmicos desfavorecem apenas variante familiar.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Hipotireoidismo",
+        "comentario": "Baixa VC e sinais sistêmicos típicos sustentam a hipótese. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "D",
+        "texto_html": "Deficiência de GH improvável devido ao cansaço.",
+        "comentario": "Deficiência de GH é possível com VC baixa, mas o conjunto aponta fortemente para hipotireoidismo.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q028",
+    "topico": "Crescimento Somático",
+    "subtema": "Pico de VC puberal",
+    "importancia": 4,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 1 — Parâmetros de Avaliação",
+    "enunciado_html": "<p>Qual alternativa corresponde melhor ao pico de VC durante a puberdade?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Meninas ~9 cm/ano; meninos ~10 cm/ano.",
+        "comentario": "Faixas típicas descritas. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "Meninas ~5–7 cm/ano; meninos ~5–7 cm/ano.",
+        "comentario": "Essa é a VC pré-puberal.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Meninas ~10 cm/ano; meninos ~9 cm/ano (inversão).",
+        "comentario": "Troca as magnitudes.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Meninos e meninas ~12 cm/ano igualmente.",
+        "comentario": "Valores exagerados para ambos no resumo.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q029",
+    "topico": "Crescimento Somático",
+    "subtema": "Proporcionalidade e síndromes",
+    "importancia": 3,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 1 — Parâmetros/Problemas",
+    "enunciado_html": "<p>Ao avaliar baixa estatura desproporcional (SS/SI aumentado), qual hipótese deve ser lembrada?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Síndromes do tecido conectivo",
+        "comentario": "Típicas de alta estatura desproporcional (envergadura &gt; altura).",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "Displasias esqueléticas",
+        "comentario": "Baixa estatura <em>desproporcional</em> sugere displasia esquelética. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "C",
+        "texto_html": "Atraso constitucional isolado",
+        "comentario": "Geralmente proporcional.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Hipopituitarismo sempre desproporcional",
+        "comentario": "Endocrinopatias tendem a baixa estatura proporcional.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q030",
+    "topico": "DNPM",
+    "subtema": "Alertas por idade",
+    "importancia": 4,
+    "dificuldade": 5,
+    "pagina_ou_secao_origem": "Seção 2 — Sinais de Alerta",
+    "enunciado_html": "<p>Qual achado aos <strong>9 meses</strong> deve gerar maior preocupação imediata?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Não sentar sem apoio.",
+        "comentario": "É sinal de alerta explícito aos 9 meses. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "Estranhar pessoas desconhecidas.",
+        "comentario": "É esperado estranhamento aos 9 meses.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Não pedalar triciclo.",
+        "comentario": "Não é marco de 9 meses.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Não falar frases completas.",
+        "comentario": "Não é esperado nessa idade.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q031",
+    "topico": "DNPM",
+    "subtema": "Estímulos em casa",
+    "importancia": 3,
+    "dificuldade": 3,
+    "pagina_ou_secao_origem": "Seção 2 — Abordagem",
+    "enunciado_html": "<p>Qual orientação domiciliar <strong>está correta</strong> para favorecer DNPM?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Estimular com brincadeiras visuais, auditivas, motoras e táteis adequadas à idade.",
+        "comentario": "Recomendação do resumo. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "Evitar qualquer estímulo estruturado até 2 anos.",
+        "comentario": "Estimulação adequada é benéfica desde cedo.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Focar somente em aplicativos digitais educativos por várias horas.",
+        "comentario": "Excesso de tela não é recomendado.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Apostar em exames de imagem anuais para monitorar evolução.",
+        "comentario": "Exames sem indicação não devem ser rotina.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q032",
+    "topico": "DNPM",
+    "subtema": "Janelas críticas",
+    "importancia": 4,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 2 — Vigilância",
+    "enunciado_html": "<p>Por que os marcos de 9, 18, 24 e 30 meses recebem atenção especial?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "São janelas críticas para despistar atrasos em linguagem, socialização e motricidade com melhor oportunidade de intervenção.",
+        "comentario": "Racional de vigilância intensificada. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "Porque são as únicas idades com marcos definidos.",
+        "comentario": "Há marcos para várias idades, não apenas essas.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Para reduzir a necessidade de avaliar os demais meses.",
+        "comentario": "A vigilância é contínua.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Porque a regressão é improvável nessas idades.",
+        "comentario": "Regressão pode ocorrer e é sempre um alerta.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q033",
+    "topico": "Crescimento Somático",
+    "subtema": "IMC/idade e comorbidades",
+    "importancia": 4,
+    "dificuldade": 5,
+    "pagina_ou_secao_origem": "Seção 1 — Problemas/Abordagem",
+    "enunciado_html": "<p>Escolha a alternativa que melhor <strong>integra</strong> IMC/idade e rastreio de comorbidades.</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "IMC/idade Z +1,5: risco de sobrepeso; considerar PA e sinais clínicos; exames para comorbidades quando indicado.",
+        "comentario": "Integra classificação e rastreio apropriado. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "IMC/idade Z +1,5: normalidade; evitar aferir PA.",
+        "comentario": "Z &gt;+1 até +2 é risco de sobrepeso, e PA deve ser medida.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "IMC/idade Z +2,5: não há indicação de exames para comorbidades.",
+        "comentario": "Na obesidade, avaliar comorbidades (perfil lipídico, glicemia etc.).",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Classificação deve basear-se apenas no percentil de estatura.",
+        "comentario": "IMC/idade é o parâmetro para excesso de peso.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q034",
+    "topico": "DNPM",
+    "subtema": "Prematuro — aplicação prática",
+    "importancia": 3,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 2 — Avaliação Clínica",
+    "enunciado_html": "<p>Prematuro 34 semanas, cronológica 12 meses, corrigida ~9,5 meses. Não engatinha, não senta sem apoio. Qual a melhor conduta?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Considerar atraso mesmo após correção e encaminhar para intervenção precoce.",
+        "comentario": "Aos ~9–10 m corrigidos, espera-se sentar sem apoio; ausência é alerta. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "Aguardar até 18 meses sem intervenções.",
+        "comentario": "Perde-se janela de ouro para intervenção.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Solicitar exames de imagem de rotina antes de avaliação clínica especializada.",
+        "comentario": "Imagem não é de rotina sem indicação específica.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Desconsiderar a idade corrigida.",
+        "comentario": "A correção é essencial na interpretação.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q035",
+    "topico": "Crescimento Somático",
+    "subtema": "Reforço de tema essencial (VC)",
+    "importancia": 5,
+    "dificuldade": 5,
+    "pagina_ou_secao_origem": "Seção 1 — Parâmetros",
+    "enunciado_html": "<p>Qual situação <strong>sugere redução patológica</strong> da velocidade de crescimento?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Criança de 4 anos crescendo 5,5 cm/ano em medidas confiáveis.",
+        "comentario": "Faixa esperada 5–7 cm/ano.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "Pré-púbere com 3 cm/ano em 12 meses.",
+        "comentario": "Abaixo do esperado, indica investigação. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "C",
+        "texto_html": "Menina em pico puberal com 9 cm/ano.",
+        "comentario": "Valor compatível com pico puberal.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Lactente no 2º ano com 10 cm/ano.",
+        "comentario": "Compatível com o 2º ano.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q036",
+    "topico": "Crescimento Somático",
+    "subtema": "Acanthosis e risco metabólico",
+    "importancia": 4,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 1 — Problemas",
+    "enunciado_html": "<p>Sobre <em>acanthosis nigricans</em> na criança com IMC elevado, assinale a alternativa <strong>correta</strong>.</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "É achado cutâneo frequentemente relacionado à resistência insulínica, devendo motivar rastreio de comorbidades.",
+        "comentario": "Integra achado clínico relevante ao manejo. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "É sinal patognomônico de hipotireoidismo.",
+        "comentario": "Não é patognomônico de hipotireoidismo.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Dispensa avaliação de PA.",
+        "comentario": "PA deve ser avaliada.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Indica etiologia monogênica obrigatória.",
+        "comentario": "Não implica etiologia monogênica.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q037",
+    "topico": "DNPM",
+    "subtema": "Linguagem aos 2 anos",
+    "importancia": 4,
+    "dificuldade": 4,
+    "pagina_ou_secao_origem": "Seção 2 — Marcos",
+    "enunciado_html": "<p>Criança 2 anos, sem palavras inteligíveis, sem seguir ordens simples, audição normal ao nascimento. Qual a melhor conduta?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Tranquilizar; variação normal aos 2 anos.",
+        "comentario": "Ausência de palavras inteligíveis aos 2 anos é alerta.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "Encaminhar para avaliação de linguagem e intervenção precoce; ampliar investigação conforme achados.",
+        "comentario": "Conduta alinhada às recomendações. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "C",
+        "texto_html": "Solicitar TC de rotina e aguardar 1 ano.",
+        "comentario": "Exames de imagem não são de rotina.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Concluir autismo sem avaliação adicional.",
+        "comentario": "Necessita avaliação abrangente; não concluir precipitadamente.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q038",
+    "topico": "DNPM",
+    "subtema": "Socialização",
+    "importancia": 3,
+    "dificuldade": 3,
+    "pagina_ou_secao_origem": "Seção 2 — Marcos/Alerta",
+    "enunciado_html": "<p>Aos 9 meses, qual comportamento social é <strong>esperado</strong>?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Estranhar pessoas fora do convívio.",
+        "comentario": "É esperado estranhamento. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "B",
+        "texto_html": "Ignorar completamente os cuidadores.",
+        "comentario": "Alarme, não esperado.",
+        "correta": false
+      },
+      {
+        "letra": "C",
+        "texto_html": "Falar frases completas.",
+        "comentario": "Muito além do esperado.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Reconhecer nome e sexo.",
+        "comentario": "Esperado por volta de 3 anos.",
+        "correta": false
+      }
+    ]
+  },
+  {
+    "id": "Q039",
+    "topico": "DNPM",
+    "subtema": "Evitar exames de rotina",
+    "importancia": 3,
+    "dificuldade": 3,
+    "pagina_ou_secao_origem": "Seção 2 — Abordagem",
+    "enunciado_html": "<p>Qual atitude é <strong>mais consistente</strong> com o princípio de evitar exames de rotina sem indicação?</p>",
+    "alternativas": [
+      {
+        "letra": "A",
+        "texto_html": "Solicitar imagem para todas as crianças com atraso discreto sem outros achados.",
+        "comentario": "Imagem não é de rotina.",
+        "correta": false
+      },
+      {
+        "letra": "B",
+        "texto_html": "Realizar avaliação clínica detalhada, valorizar queixas parentais e acionar equipe multiprofissional quando indicado.",
+        "comentario": "Essência da abordagem proposta. (correta)",
+        "correta": true
+      },
+      {
+        "letra": "C",
+        "texto_html": "Basear-se apenas em testes laboratoriais anuais.",
+        "comentario": "Clínica e estimulação são centrais.",
+        "correta": false
+      },
+      {
+        "letra": "D",
+        "texto_html": "Evitar anamnese gestacional e neonatal para não viés.",
+        "comentario": "História é fundamental.",
+        "correta": false
+      }
+    ]
+  }
+]
+</script>
+
+<script>
+(function(){
+  const state = {
+    items: [],
+    modo: 'estudo',
+    filtroTopico: '',
+    filtroSubtema: '',
+    busca: '',
+    somenteErradas: false,
+    somenteFavoritas: false,
+    respostas: JSON.parse(localStorage.getItem('respostas')||'{}'),
+    favoritas: JSON.parse(localStorage.getItem('favoritas')||'[]')
+  };
+
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+  function loadData(){
+    try {
+      state.items = JSON.parse(document.getElementById('questoes').textContent.trim());
+    } catch(e) {
+      alert('Falha ao carregar questões: JSON inválido.');
+      state.items = [];
+    }
+  }
+
+  function saveRespostas(){ localStorage.setItem('respostas', JSON.stringify(state.respostas)); }
+  function saveFavoritas(){ localStorage.setItem('favoritas', JSON.stringify(state.favoritas)); }
+
+  function unique(vals){ return [...new Set(vals)].sort(); }
+
+  function populateFilters(){
+    const topicos = unique(state.items.map(i=>i.topico).filter(Boolean));
+    const subtemas = unique(state.items.map(i=>i.subtema).filter(Boolean));
+
+    const fTop = $('#fTopico'); fTop.innerHTML = '<option value="">Filtrar por tópico</option>' + topicos.map(t=>`<option>${t}</option>`).join('');
+    const fSub = $('#fSubtema'); fSub.innerHTML = '<option value="">Filtrar por subtema</option>' + subtemas.map(t=>`<option>${t}</option>`).join('');
+  }
+
+  function aplicaFiltros(){
+    let arr = [...state.items];
+
+    if(state.filtroTopico) arr = arr.filter(i=>i.topico===state.filtroTopico);
+    if(state.filtroSubtema) arr = arr.filter(i=>i.subtema===state.filtroSubtema);
+    if(state.busca){
+      const q = state.busca.toLowerCase();
+      arr = arr.filter(i=>{
+        const blob = (i.enunciado_html + ' ' + i.alternativas.map(a=>a.texto_html).join(' ')).toLowerCase();
+        return blob.includes(q);
+      });
+    }
+    if(state.somenteErradas){
+      arr = arr.filter(i=>{
+        const r = state.respostas[i.id];
+        return r && r.escolha!=null && r.correta === false;
+      });
+    }
+    if(state.somenteFavoritas){
+      arr = arr.filter(i=>state.favoritas.includes(i.id));
+    }
+    return arr;
+  }
+
+  function render(){
+    const lista = $('#lista');
+    const arr = aplicaFiltros();
+
+    $('#progress').textContent = `${Object.keys(state.respostas).length}/${state.items.length}`;
+
+    if(arr.length===0){
+      lista.innerHTML = `<div class="muted">Nenhum item com os filtros atuais.</div>`;
+      return;
+    }
+
+    lista.innerHTML = arr.map(buildCard).join('');
+    // events
+    arr.forEach(i=>{
+      const fav = document.getElementById(`fav-${i.id}`);
+      const show = document.getElementById(`show-${i.id}`);
+      const resp = document.getElementById(`resp-${i.id}`);
+      if(fav) fav.addEventListener('click',()=>toggleFavorito(i.id));
+      if(show) show.addEventListener('click',()=>toggleComentarios(i.id));
+      if(resp) resp.addEventListener('click',()=>responderSelecionado(i.id));
+      i.alternativas.forEach((a,idx)=>{
+        const opt = document.getElementById(`${i.id}-opt-${idx}`);
+        if(opt) opt.addEventListener('click',()=>selecionar(i.id, idx));
+      });
+    });
+
+    // estados
+    arr.forEach(i=>{
+      const r = state.respostas[i.id];
+      if(r){
+        if(r.correta===true || r.correta===false){
+          highlightResposta(i.id, r.escolha, r.correta);
+        } else if(r.escolha!=null) {
+          highlightSelecao(i.id, r.escolha);
+        }
+        if(r.showComentarios) showComentarios(i.id, true);
+      }
+      if(state.favoritas.includes(i.id)) markFavorito(i.id, true);
+    });
+  }
+
+  function buildCard(i){
+    const meta = `
+      <span class="badge">${i.topico||'Sem tópico'}</span>
+      <span class="badge">${i.subtema||'Sem subtema'}</span>
+      <span class="badge">Imp: ${i.importancia??'-'}</span>
+      <span class="badge">Dif: ${i.dificuldade??'-'}</span>
+      ${i.pagina_ou_secao_origem ? `<span class="badge">Origem: ${i.pagina_ou_secao_origem}</span>` : ''}
+    `;
+    const opts = i.alternativas.map((a,idx)=>`
+      <div class="opt" id="${i.id}-opt-${idx}" data-q="${i.id}" data-idx="${idx}">
+        <strong>${a.letra})</strong> <span>${a.texto_html}</span>
+        <div class="comment" id="${i.id}-c-${idx}">${a.comentario}</div>
+      </div>
+    `).join('');
+
+    return `
+      <article class="card" id="card-${i.id}">
+        <div class="meta">${meta}</div>
+        <div class="stem">${i.enunciado_html}</div>
+        <div class="opts">${opts}</div>
+        <div class="actions">
+          <button id="resp-${i.id}" title="Responder">Responder</button>
+          <button id="show-${i.id}" title="Mostrar/ocultar comentários">Mostrar comentários</button>
+          <button id="fav-${i.id}" title="Favoritar">☆ Favoritar</button>
+        </div>
+      </article>
+    `;
+  }
+
+  function selecionar(qid, idx){
+    const modo = state.modo;
+    if(modo==='simulado'){
+      highlightSelecao(qid, idx);
+      setResposta(qid, idx, null, false);
+    } else {
+      const item = state.items.find(x=>x.id===qid);
+      const corretaIdx = item.alternativas.findIndex(a=>a.correta);
+      const correta = idx===corretaIdx;
+      highlightResposta(qid, idx, correta);
+      setResposta(qid, idx, correta, true);
+    }
+  }
+
+  function responderSelecionado(qid){
+    const item = state.items.find(x=>x.id===qid);
+    const r = state.respostas[qid];
+    if(!r || r.escolha==null){
+      alert('Selecione uma alternativa.');
+      return;
+    }
+    if(state.modo==='simulado' && r.correta==null){
+      const corretaIdx = item.alternativas.findIndex(a=>a.correta);
+      const correta = r.escolha===corretaIdx;
+      highlightResposta(qid, r.escolha, correta);
+      setResposta(qid, r.escolha, correta, true);
+    }
+  }
+
+  function highlightSelecao(qid, idx){
+    const cards = $$(`[data-q="${qid}"]`);
+    cards.forEach(div=>div.classList.remove('correct','wrong'));
+    const el = document.getElementById(`${qid}-opt-${idx}`);
+    if(el) el.classList.add('wrong'); // seleção pendente
+  }
+
+  function highlightResposta(qid, idx, correta){
+    const item = state.items.find(x=>x.id===qid);
+    if(!item) return;
+    const corretaIdx = item.alternativas.findIndex(a=>a.correta);
+    const cards = $$(`[data-q="${qid}"]`);
+    cards.forEach((div,i)=>{
+      div.classList.remove('correct','wrong');
+      if(i===corretaIdx) div.classList.add('correct');
+      if(i===idx && i!==corretaIdx) div.classList.add('wrong');
+    });
+  }
+
+  function setResposta(qid, idx, correta, showComentarios){
+    state.respostas[qid] = { escolha: idx, correta: correta, showComentarios: !!showComentarios };
+    saveRespostas();
+    if(showComentarios){ showComentariosFn(qid, true); }
+    $('#progress').textContent = `${Object.keys(state.respostas).length}/${state.items.length}`;
+  }
+
+  function showComentariosFn(qid, force){
+    const item = state.items.find(x=>x.id===qid);
+    if(!item) return;
+    item.alternativas.forEach((a,idx)=>{
+      const el = document.getElementById(`${qid}-c-${idx}`);
+      if(el) el.classList[force?'add':'toggle']('show');
+    });
+  }
+
+  function toggleComentarios(qid){
+    const r = state.respostas[qid]||{};
+    r.showComentarios = !r.showComentarios;
+    state.respostas[qid]=r; saveRespostas();
+    showComentariosFn(qid, r.showComentarios);
+  }
+
+  function toggleFavorito(qid){ 
+    const i = state.favoritas.indexOf(qid);
+    if(i>=0) state.favoritas.splice(i,1); else state.favoritas.push(qid);
+    saveFavoritas();
+    markFavorito(qid, state.favoritas.includes(qid));
+  }
+
+  function markFavorito(qid, on){
+    const btn = document.getElementById(`fav-${qid}`);
+    if(!btn) return;
+    btn.textContent = on ? '★ Favorito' : '☆ Favoritar';
+  }
+
+  function embaralhar(){
+    state.items.sort(()=>Math.random()-0.5);
+    render();
+  }
+
+  // listeners UI
+  document.getElementById('busca').addEventListener('input', e=>{ state.busca = e.target.value; render(); });
+  document.getElementById('fTopico').addEventListener('change', e=>{ state.filtroTopico = e.target.value; render(); });
+  document.getElementById('fSubtema').addEventListener('change', e=>{ state.filtroSubtema = e.target.value; render(); });
+  document.getElementById('modo').addEventListener('change', e=>{ state.modo = e.target.value; render(); });
+  document.getElementById('embaralhar').addEventListener('click', embaralhar);
+  document.getElementById('somenteErradas').addEventListener('click', ()=>{ state.somenteErradas=!state.somenteErradas; render(); });
+  document.getElementById('somenteFavoritas').addEventListener('click', ()=>{ state.somenteFavoritas=!state.somenteFavoritas; render(); });
+  document.getElementById('limparEstado').addEventListener('click', ()=>{
+    if(confirm('Limpar progresso e favoritos?')){
+      state.respostas = {}; state.favoritas=[];
+      saveRespostas(); saveFavoritas(); render();
+    }
+  });
+
+  // atalhos
+  document.addEventListener('keydown', e=>{
+    const ids = aplicaFiltros().map(i=>i.id);
+    if(ids.length===0) return;
+    const focusIdx = Math.max(0, ids.findIndex(id=>document.activeElement && document.activeElement.closest && document.activeElement.closest('#card-'+id)));
+    function focusCard(idx){ const el = document.getElementById('card-'+ids[Math.min(Math.max(idx,0), ids.length-1)]); if(el) el.scrollIntoView({behavior:'smooth', block:'center'}); }
+    if(e.key.toLowerCase()==='j'){ focusCard(focusIdx-1); }
+    if(e.key.toLowerCase()==='k'){ focusCard(focusIdx+1); }
+    if(e.key.toLowerCase()==='f'){
+      const id = ids[focusIdx>=0?focusIdx:0]; toggleFavorito(id);
+    }
+    if(e.key.toLowerCase()==='s'){
+      const id = ids[focusIdx>=0?focusIdx:0]; toggleComentarios(id);
+    }
+  });
+
+  // init
+  loadData();
+  populateFilters();
+  render();
+})();
+</script>
+</body>
+</html>
